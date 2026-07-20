@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "verifiable-equity-data"
+version = "0.1.0"
+description = "Content-addressed, replay-verifiable snapshots of free US-listed equity data sources."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [{ name = "Szigor Research" }]
+keywords = ["equities", "point-in-time", "market-data", "SEC", "Nasdaq", "Alpaca"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+  "pydantic>=2.10,<3",
+  "python-dotenv>=1.0,<2",
+  "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.14",
+  "pip-audit>=2.8",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+]
+
+[project.scripts]
+ved = "verifiable_equity_data.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Szigor-Research/verifiable-equity-data"
+Repository = "https://github.com/Szigor-Research/verifiable-equity-data"
+Issues = "https://github.com/Szigor-Research/verifiable-equity-data/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/verifiable_equity_data"]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["verifiable_equity_data"]
+plugins = ["pydantic.mypy"]
