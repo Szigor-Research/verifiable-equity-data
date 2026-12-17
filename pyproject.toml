@@ -9,7 +9,7 @@ description = "Content-addressed, replay-verifiable snapshots of free US-listed 
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
-authors = [{ name = "Szigor Research" }]
+authors = [{ name = "Fire in Stone" }]
 keywords = ["equities", "point-in-time", "market-data", "SEC", "Nasdaq", "Alpaca"]
 classifiers = [
   "Development Status :: 3 - Alpha",

@@ -1,3 +1,5 @@
+![Fire in Stone / Verifiable Equity Data](fire-in-stone.png)
+
 # Verifiable Equity Data
 
 [![CI](https://github.com/Szigor-Research/verifiable-equity-data/actions/workflows/ci.yml/badge.svg)](https://github.com/Szigor-Research/verifiable-equity-data/actions/workflows/ci.yml)
