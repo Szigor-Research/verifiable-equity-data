@@ -5,12 +5,29 @@
 [![CI](https://github.com/Szigor-Research/verifiable-equity-data/actions/workflows/ci.yml/badge.svg)](https://github.com/Szigor-Research/verifiable-equity-data/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Build content-addressed, offline-verifiable snapshots from free US-listed equity data sources.
+Capture the US equity directory today. Rebuild it offline from the original responses,
+even after the listings change.
 
-The project archives exact response bytes before normalization, records when each response was
-retrieved, publishes an explicit capability matrix, and proves that normalized artifacts can be
-rebuilt without network access. It is data plumbing and evidence infrastructure, not a bundled
-market-data database.
+`ved` records when each source was retrieved and hashes the source bytes and output files.
+Verification checks that the archived responses reproduce the same tables byte for byte.
+It cannot establish which securities were listed before your first capture.
+
+## First snapshot
+
+From the repository root, use **Python 3.12+** in a virtual environment. This example
+downloads the current Nasdaq Trader directories without an account. Leave the optional
+Alpaca variables unset and choose a new output directory outside any Git worktree.
+
+```bash
+python -m pip install -e .
+ved preflight
+ved snapshot --output ~/ved/directory-01
+ved verify ~/ved/directory-01
+```
+
+Only `snapshot` contacts data providers. Run `verify` offline and compare its
+`bundle_id` with the one printed during capture. See `quality/source_coverage.json`
+for gaps in the data, including missing delisting values.
 
 ## What It Collects
 
@@ -27,41 +44,11 @@ This project does **not** claim survivorship-free history before collection begi
 turn current symbols into a historical universe, infer missing delisting proceeds, or treat one
 price provider as independently validated investment evidence.
 
-## Why Another Collector
+## Optional sources
 
-Libraries such as OpenBB, Qlib, finagg, and yfinance make data access convenient. This project
-focuses on a different boundary:
-
-- source bytes are immutable and hashed;
-- source and retrieval timestamps are distinct;
-- normalized outputs are deterministic;
-- verification is offline and byte-for-byte;
-- missing capabilities remain machine-readable blockers;
-- credentials and authorization headers never enter the archive.
-
-## Install
-
-```bash
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\Scripts\activate
-python -m pip install -e .
-```
-
-For development:
-
-```bash
-python -m pip install -e ".[dev]"
-```
-
-## Quick Start
-
-Capture the complete current directory without an account. Output must be outside a Git worktree.
-
-```bash
-ved preflight
-ved snapshot --output /data/ved/directory-2026-07-20
-ved verify /data/ved/directory-2026-07-20
-```
+Set these variables in the environment or a local `.env` file. The archive excludes
+credentials and authorization headers. A bar downloaded today keeps today's retrieval
+time even if the trading date was years ago.
 
 Add an SEC issuer crosswalk by setting a real operator contact:
 
@@ -69,7 +56,7 @@ Add an SEC issuer crosswalk by setting a real operator contact:
 VED_SEC_USER_AGENT=Research Operator operator@example.org
 ```
 
-Add bounded raw and adjusted Alpaca IEX bars with free Data API credentials:
+For raw and adjusted Alpaca IEX bars, set both credentials and supply a date range:
 
 ```dotenv
 VED_ALPACA_API_KEY_ID=...
@@ -79,7 +66,7 @@ VED_ALPACA_API_SECRET_KEY=...
 ```bash
 ved preflight --require-bars
 ved snapshot \
-  --output /data/ved/bars-2026-07-20 \
+  --output ~/ved/bars-01 \
   --symbol AAPL \
   --symbol MSFT \
   --start 2026-07-17 \
@@ -98,7 +85,7 @@ from verifiable_equity_data import SnapshotBuilder, verify_snapshot
 from verifiable_equity_data.sources import UrllibFreeHTTPClient
 
 builder = SnapshotBuilder(UrllibFreeHTTPClient())
-result = builder.build(Path("/data/ved/current"), maximum_instruments=100)
+result = builder.build(Path.home() / "ved" / "sample-100", maximum_instruments=100)
 verified = verify_snapshot(result.root)
 assert verified.bundle_id == result.manifest.bundle_id
 ```
@@ -152,6 +139,16 @@ the relevant terms URL for every archived response.
 - [Alpaca disclosures](https://alpaca.markets/disclosures)
 
 Raw responses should remain local unless their source terms explicitly permit redistribution.
+
+## Offline tests
+
+The tests use synthetic responses. They exercise parser errors, mismatched price
+series and changes to archived sources, output files and the manifest.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+```
 
 ## Project Status
 
